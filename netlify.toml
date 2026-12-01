@@ -1,0 +1,36 @@
+# Netlify configuration for the Naya Nazimabad site.
+#
+# Netlify's Next.js runtime turns `next build` output into Netlify Functions, so
+# the App Router pages AND the `/api/contact` route handler (which needs a Node
+# server, not a static export) both work. Do not add `output: 'export'` to
+# next.config.mjs — that would remove the API route.
+
+[build]
+  command = "npm run build"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "20"
+  NEXT_TELEMETRY_DISABLED = "1"
+  # Fallback canonical origin. Override in Site settings → Environment variables
+  # once your custom domain is live, e.g. NEXT_PUBLIC_SITE_URL=https://nayanazimabad.com
+  NEXT_PUBLIC_SITE_URL = "https://nayanazimabad.netlify.app"
+
+# The official adapter. Netlify installs it automatically because it is declared
+# here; it is also pinned in package.json devDependencies for reproducibility.
+[[plugins]]
+  package = "@netlify/plugin-nextjs"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "SAMEORIGIN"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=(self)"
+    Strict-Transport-Security = "max-age=63072000; includeSubDomains; preload"
+
+[[headers]]
+  for = "/api/*"
+  [headers.values]
+    Cache-Control = "no-store, max-age=0"
